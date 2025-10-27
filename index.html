@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEDマップ検索 - 全国のAED設置場所を簡単検索</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script>
+        const aedMaps = [
+            { prefecture: '北海道', city: '北見地区', name: '北見地区消防組合AED使用協力登録事業所', url: 'https://www.google.com/maps/d/viewer?mid=1SiUMvQxM5DO6XwzUwPU7LL29cVk&ll=43.86959991429048%2C143.66252635&z=10' },
+            { prefecture: '北海道', city: '北広島市', name: 'きたひろAEDステーション登録施設情報', url: 'https://www.city.kitahiroshima.hokkaido.jp/hotnews/detail/00004882.html' },
+            { prefecture: '北海道', city: '音更町', name: '十勝音更町AEDマップ', url: 'https://www.town.otofuke.hokkaido.jp/bosai/hinanjo/aedmap.html' },
+            { prefecture: '北海道', city: '旭川市', name: '旭川市AED設置場所一覧', url: 'https://www.city.asahikawa.hokkaido.jp/facility00/facility03/index.html' },
+            { prefecture: '青森県', city: '津軽圏域', name: '津軽圏域AEDマップ', url: 'https://www.google.com/maps/d/viewer?mid=156EJfbq-7OK85cW8Y1kXM0oe1us&hl=en_US&ll=40.56675502961245%2C140.38232967679602&z=10' },
+            { prefecture: '青森県', city: '八戸市', name: '八戸市AEDマップ', url: 'https://www.google.com/maps/d/viewer?mid=1GKMhD9vsPXgxVTFNw8Z8l4JJReQ&ll=40.47625829408234%2C141.4975785&z=11' },
+            { prefecture: '岩手県', city: '北上市', name: '北上市北上消防AEDマップ', url: 'http://www.firedp.kitakami.iwate.jp/02mosimo/aed_map.htm' },
+            { prefecture: '宮城県', city: '登米市', name: '登米市AED設置施設マップ', url: 'https://www.city.tome.miyagi.jp/kenkosuisin/kurashi/kenko/kyukyu/aed/index.html' },
+            { prefecture: '宮城県', city: '仙台市', name: '救命ナビ（アプリ）', url: 'https://apps.apple.com/jp/app/id592308226' },
+            { prefecture: '山形県', city: '酒田市', name: 'さかたまっぷ', url: 'https://sakatamap.geocloud.jp/webgis/s#mapPage?z=11&ll=38.922737%2C139.942888&t=roadmap&mp=18&vlf=-1' },
+            { prefecture: '福島県', city: '郡山市', name: '郡山市地理情報システム', url: 'https://www.sonicweb-asp.jp/koriyama2/map?theme=th_7' },
+            { prefecture: '福島県', city: 'いわき市', name: 'いわき市公共施設等AED設置状況', url: 'https://www.google.com/maps/d/viewer?ie=UTF8&hl=ja&msa=0&ll=37.01631100000004%2C140.92784300000002&z=13&mid=1OFOfATClasvufYx4U03PmUEVy9U' },
+            { prefecture: '茨城県', city: '茨城県全域', name: 'いばらきデジタルまっぷ', url: 'https://www2.wagmap.jp/ibaraki/ThemeSearch?mid=9&mcl=126,135,1350,13500&ac=08000' },
+            { prefecture: '茨城県', city: '牛久市', name: '牛久市AED設置MAP', url: 'https://www.google.com/maps/d/viewer?mid=1yaE_mFtcfegG44OW59fC4N7CejM&ll=35.98187277667804%2C140.19687015&z=13' },
+            { prefecture: '栃木県', city: '足利市', name: '足利市ＡＥＤマップ', url: 'https://www.google.com/maps/d/viewer?mid=13vwyqpBBQR5vkQ5UwZvywRxVcXg&z=11' },
+            { prefecture: '栃木県', city: '宇都宮市', name: '宇都宮まちかど情報マップ', url: 'https://www.machi-info.jp/machikado/utsunomiya_city/index.jsp?mode=17&layer=0602' },
+            { prefecture: '群馬県', city: '群馬県全域', name: 'マッピングぐんま', url: 'https://mapping-gunma.pref.gunma.jp/pref-gunma/Agreement?IsPost=False&MapId=91' },
+            { prefecture: '埼玉県', city: '埼玉県全域', name: '街の情報館', url: 'http://www.ipos-map.jp/InfoSelect.aspx?prf=11' },
+            { prefecture: '埼玉県', city: '春日部市', name: 'かすかべオラナビ', url: 'https://kasukabe.geocloud.jp/mp/41' },
+            { prefecture: '埼玉県', city: '三郷市', name: '三郷市AEDマップ', url: 'https://www.google.com/maps/d/viewer?mid=1T_GU5H2GrscMUFadFKEPKJI5W_lsEFPE' },
+            { prefecture: '埼玉県', city: '川口市', name: '川口市AEDマップ', url: 'https://kawaguchi.geocloud.jp/webgis/' },
+            { prefecture: '千葉県', city: '千葉県全域', name: '街の情報館', url: 'http://www.ipos-map.jp/InfoSelect.aspx?prf=12' },
+            { prefecture: '千葉県', city: '鎌ケ谷市', name: '鎌ケ谷AEDマップ', url: 'http://www.city.kamagaya.chiba.jp/anzen_anshin/shobohonbu/kyukyu/aed/aed.files/R4.10.1AEDMAP.pdf' },
+            { prefecture: '東京都', city: '台東区', name: 'たいとうマップ', url: 'https://www2.wagmap.jp/taito/ThemeSearch' },
+            { prefecture: '東京都', city: '大田区', name: '大田区AED設置場所', url: 'https://www.google.com/maps/d/viewer?mid=1bTckfmcJdXz_mAD5H_lzgESh-V2mwTvH' },
+            { prefecture: '東京都', city: '豊島区', name: '豊島区地図情報システム', url: 'https://www2.wagmap.jp/toshima-sp/' },
+            { prefecture: '東京都', city: '練馬区', name: '練馬区AEDマップ', url: 'https://www.google.com/maps/d/viewer?mid=1-U4xq5gaDgL4gREghHKwPfdLXalbqstd' },
+            { prefecture: '東京都', city: '杉並区', name: 'すぎナビ', url: 'https://www2.wagmap.jp/suginami/Map?mid=22' },
+            { prefecture: '東京都', city: '稲城市', name: '稲城市ＡＥＤマップ', url: 'http://www.gukky.com/aedmap/aedmap.html' },
+            { prefecture: '東京都', city: '立川市', name: '立川市AEDマップ', url: 'https://www.google.com/maps/d/viewer?hl=ja&mid=1f_9sTgeSPdo9kS_DptDjEPIxoMCV688' },
+            { prefecture: '東京都', city: '昭島市', name: '昭島市AEDマップ', url: 'https://www.google.com/maps/d/viewer?mid=1K48RLn2frdzVXLTvpxq9M5NO3jriHyE' },
+            { prefecture: '東京都', city: '国分寺市', name: '国分寺市AEDマップ', url: 'https://www.google.com/maps/d/viewer?hl=ja&mid=1L2Z3suFpIns3QTw_Gbm9D7pjpE_LZOw' },
+            { prefecture: '東京都', city: '小平市', name: '小平市AEDマップ', url: 'https://www.google.com/maps/d/viewer?hl=ja&mid=1IhQAFCQtVl-0j8YzRUBOhqiai7AG6U' },
+            { prefecture: '東京都', city: '八丈島', name: '八丈島AEDマップ', url: 'https://www.google.com/maps/d/viewer?mid=1l4-bQSHXKKLVG_B4RULYOT-4eZc' },
+            { prefecture: '神奈川県', city: '横須賀市', name: 'よこすかわが街ガイド', url: 'https://www2.wagmap.jp/yokosuka/ThemeSearch?mid=3' },
+            { prefecture: '神奈川県', city: '海老名市', name: '海老名市AED市内設置一覧', url: 'https://www.google.com/maps/d/viewer?hl=ja&mid=1anbgPIZAfd5KSsKfKSz5RcmJvxKLuKLq' },
+            { prefecture: '神奈川県', city: '相模原市緑区', name: '相模原市緑区AEDマップ', url: 'https://www.google.com/maps/d/viewer?mid=1QEI9dm7h47iZDBnOdOIqsyv-DUE' },
+            { prefecture: '神奈川県', city: '鎌倉市', name: '鎌倉市内AEDマップ', url: 'https://www.google.com/maps/d/viewer?mid=18Ae_Oem7TpZHVTHMX_SQbTtZX90' },
+            { prefecture: '神奈川県', city: '藤沢市', name: 'ふじさわAEDマップ', url: 'https://webgis.alandis.jp/fujisawa14/portal/aed/index.html' },
+            { prefecture: '神奈川県', city: '平塚市', name: 'ひらつかわくわくマップ', url: 'https://webgis.alandis.jp/hiratsuka14/webgis_181/index.php/autologin_jswebgis' },
+            { prefecture: '新潟県', city: '上越市', name: '上越市AED設置施設マップ', url: 'https://www.google.com/maps/d/viewer?mid=1jYVMu7Mc8lJotI8uha9P4aEujBo' },
+            { prefecture: '新潟県', city: '長岡市', name: '長岡市AED設置場所', url: 'https://www.city.nagaoka.niigata.jp/kurashi/cate07/designation-status.html' },
+            { prefecture: '新潟県', city: '五泉市', name: '五泉市AED設置施設マップ', url: 'https://www.city.gosen.lg.jp/facility/map/gosen_aed_map.html' },
+            { prefecture: '富山県', city: '滑川市', name: '滑川市AEDマップ', url: 'https://www.google.com/maps/d/viewer?mid=1sg9tEplQyUtFyWf3GJ8FhWAc560' },
+            { prefecture: '富山県', city: '射水市', name: '射水市まちかどAEDマップ', url: 'https://www.google.com/maps/d/viewer?mid=1EfMS0POKZUnDK5cAGHkV8JQfwOY' },
+            { prefecture: '石川県', city: '金沢市', name: '金沢市ＡＥＤの設置場所', url: 'https://hyakumangoku.net/arekore/opendata/if-aed.html' },
+            { prefecture: '石川県', city: '輪島市', name: '和島観光デジタルマップ', url: 'https://navi.wajimanavi.jp/' },
+            { prefecture: '山梨県', city: '富士五湖', name: '富士五湖まちかど救急ステーションマップ', url: 'https://www.google.com/maps/d/viewer?mid=1l_RfiglVQk1XRzn4B5fQc8_DML4' },
+            { prefecture: '長野県', city: '上田市', name: '上田市AED設置場所', url: 'https://www.city.ueda.nagano.jp/soshiki/shobo-keibo/5761.html' },
+            { prefecture: '長野県', city: '安曇野市', name: 'あづみのマップ', url: 'http://www.machi-info.jp/machikado/azumino_city/' },
+            { prefecture: '岐阜県', city: '岐阜県全域', name: '岐阜県県域統合型GISぎふ', url: 'https://gis-gifu.jp/gifu/Agreement' },
+            { prefecture: '静岡県', city: '三島市', name: '三島市内ＡＥＤ設置場所マップ', url: 'https://www.city.mishima.shizuoka.jp/ipn025364.html' },
+            { prefecture: '静岡県', city: '掛川市', name: '掛川市AEDマップ', url: 'https://www.city.kakegawa.shizuoka.jp/gyosei/docs/6963.html' },
+            { prefecture: '静岡県', city: '富士宮市', name: '富士宮市内のAED設置場所', url: 'https://www.google.com/maps/d/viewer?hl=ja&mid=1ksP_0BPK3arU4Yfpj4XptFVhAcA' },
+            { prefecture: '愛知県', city: '愛知県全域', name: 'あいちAEDマップ', url: 'https://aed.maps.pref.aichi.jp/wp-content/themes/twentyfifteen-child/map.php' },
+            { prefecture: '愛知県', city: '瀬戸市', name: '瀬戸市くらしの便利地図', url: 'http://www.city.seto.aichi.jp/kurashi_map/g_map.html' },
+            { prefecture: '三重県', city: '津市', name: '津市久居地域AED設置場所', url: 'https://www.info.city.tsu.mie.jp/www/contents/1001000000513/index.html' },
+            { prefecture: '三重県', city: '松阪市', name: '松坂市ＡＥＤ設置場所', url: 'https://www.google.com/maps/d/viewer?hl=ja&mid=1kA2Uc5dM6KPSGX8ibLyd_tmD7KTaXiQf' },
+            { prefecture: '三重県', city: '伊賀市', name: '伊賀市施設マップ', url: 'https://www.city.iga.lg.jp/map/map1/map29.html' },
+            { prefecture: '滋賀県', city: '米原市', name: '米原市施設マップ', url: 'https://www.city.maibara.lg.jp/bousai/iza/6322.html' },
+            { prefecture: '京都府', city: '京都府全域', name: '京都府・市町村共同統合型地図情報システム', url: 'https://g-kyoto.gis.pref.kyoto.lg.jp/g-kyoto/Portal' },
+            { prefecture: '京都府', city: '京都市', name: '京都市AEDマップ', url: 'https://aedmap.city.kyoto.lg.jp/' },
+            { prefecture: '京都府', city: '城陽市', name: '城陽市AEDマップ', url: 'https://www.city.joyo.kyoto.jp/0000003965.html' },
+            { prefecture: '京都府', city: '福知山市', name: '福知山市AEDマップ', url: 'https://www.google.com/maps/d/viewer?mid=1MvSM6EPGYADz-yhynwKdLCH1leE' },
+            { prefecture: '大阪府', city: '堺市', name: '堺市消防局まちかどＡＥＤマップ', url: 'https://www.google.com/maps/d/viewer?mid=1EZ7wahi4EzkOv-gg9ROFltFItFhNtlPM' },
+            { prefecture: '大阪府', city: '枚方市', name: 'きてみてひらかたマップ', url: 'https://www.sonicweb-asp.jp/hirakata/agreement' },
+            { prefecture: '兵庫県', city: '神戸市', name: '神戸市情報マップ', url: 'https://www2.wagmap.jp/kobecity/Map?mid=25' },
+            { prefecture: '兵庫県', city: '伊丹市', name: '伊丹市AEDマップ', url: 'https://itami.maps.arcgis.com/apps/webappviewer/index.html' },
+            { prefecture: '兵庫県', city: '姫路市', name: '姫路市AED設置施設一覧', url: 'https://www.city.himeji.lg.jp/module/aed.php' },
+            { prefecture: '奈良県', city: '大和郡山市', name: '大和郡山市避難所・AED', url: 'https://www.city.yamatokoriyama.lg.jp/bousai/9099.html' },
+            { prefecture: '奈良県', city: '生駒市', name: '生駒市マップ', url: 'https://www.city.ikoma.lg.jp/map/map1/map39.html' },
+            { prefecture: '和歌山県', city: '新宮市', name: '新宮市のＡＥＤ設置場所', url: 'https://www.google.com/maps/d/viewer?mid=1Nop63aP98EXn1k7sZHtVHn-E_jg' },
+            { prefecture: '和歌山県', city: '有田川町', name: '有田川町AED設置個所一覧', url: 'https://www.google.com/maps/d/viewer?mid=1GVxl7FNQwaHOaLEyO-XlB5_4HOI' },
+            { prefecture: '鳥取県', city: '鳥取市', name: 'とっとり市地図情報サービス', url: 'https://gis.city.tottori.lg.jp/webgis/' },
+            { prefecture: '鳥取県', city: '米子市', name: '米子市市有施設のAEDマップ', url: 'https://www.google.com/maps/d/viewer?mid=1ZvvOoFyH-DH2_73tyknZMYqZzUgLWdTp' },
+            { prefecture: '島根県', city: '浜田市', name: '浜田市AED設置場所', url: 'https://www.city.hamada.shimane.jp/www/genre/1000170010005/index.html' },
+            { prefecture: '島根県', city: '出雲市', name: '出雲市ＡＬＡＮＤＩＳ＋', url: 'http://gis4.city.izumo.shimane.jp/alandis/webgis/index.php' },
+            { prefecture: '岡山県', city: '総社市', name: '総社市統合型GIS', url: 'http://www.gis.pref.okayama.jp/soja/Agreement' },
+            { prefecture: '岡山県', city: '岡山市', name: '岡山市地図情報', url: 'http://www.gis.pref.okayama.jp/okayamacity/Agreement' },
+            { prefecture: '広島県', city: '東広島市', name: '東広島市AEDの設置場所', url: 'https://www.city.higashihiroshima.lg.jp/soshiki/shobo/1/3/3101.html' },
+            { prefecture: '広島県', city: '広島市', name: '広島市圏域ＡＥＤマップ', url: 'https://www.google.com/maps/d/viewer?mid=1gAIUKSkZT1lrqCBMEMIYIgmT22U' },
+            { prefecture: '山口県', city: '山口市', name: '山口市地図情報システム', url: 'https://aac-omap.com/ymap/spot/opl_map.php' },
+            { prefecture: '徳島県', city: '徳島市', name: '徳島市財団全国AEDマップ', url: 'https://www.qqzaidanmap.jp/map/my_map' },
+            { prefecture: '愛媛県', city: '松山市', name: 'ｅ～よ まちナビ', url: 'https://www2.wagmap.jp/matsuyamacity-sp/MapPage' },
+            { prefecture: '愛媛県', city: '宇和島市', name: '宇和島市内AED設置箇所', url: 'https://www.google.com/maps/d/viewer?mid=1CFea6FrdIEt_fKEg4JhgLMCZHMQ' },
+            { prefecture: '高知県', city: '四万十市', name: '四万十市ＡＥＤ設置場所ＭＡＰ', url: 'https://www.google.com/maps/d/viewer?hl=ja&mid=1neFn6GxHjiOiFUYqxrqeY2W-UjU' },
+            { prefecture: '高知県', city: '高知市', name: '高知市AED設置状況', url: 'https://www.city.kochi.kochi.jp/soshiki/7/aed.html' },
+            { prefecture: '福岡県', city: '福岡市', name: '福岡市Webまっぷ', url: 'https://webmap.city.fukuoka.lg.jp/fukuoka-sp/MapPage' },
+            { prefecture: '福岡県', city: '博多地区', name: '博多地区AEDマップ', url: 'https://hakata-machi.jp/safeties/2119/' },
+            { prefecture: '福岡県', city: '太宰府市', name: '太宰府市AEDマップ', url: 'https://dazaifu.maps.arcgis.com/apps/webappviewer/index.html' },
+            { prefecture: '佐賀県', city: '佐賀市', name: '佐賀市AED設置箇所マップ', url: 'https://umap.openstreetmap.fr/ja/map/aed_312213' },
+            { prefecture: '長崎県', city: '佐世保市', name: '佐世保市AED設置場所', url: 'https://www.geospatial.jp/ckan/dataset/42202-001/resource/7c9292e7-d956-4f83-ad4e-3399f2b81d36' },
+            { prefecture: '熊本県', city: '八代市', name: '八代市ＡＥＤマップ', url: 'https://www.google.com/maps/d/viewer?mid=1RXH6JMLX_mcSyHAGu1aPqkT8jxQ' },
+            { prefecture: '熊本県', city: '阿蘇市', name: '阿蘇市AEDマップ', url: 'https://www.city.aso.kumamoto.jp/citizens/health_medical_welfare/aed_map/' },
+            { prefecture: '大分県', city: '別府市', name: '別府市ＡＥＤ設置マップ', url: 'https://www.google.com/maps/d/viewer?hl=ja&mid=1GwX7nojsVS3PZ0IZ4kVtJrXW_O0' },
+            { prefecture: '大分県', city: '宇佐市', name: '宇佐市AEDマップ', url: 'https://www.city.usa.oita.jp/sougo/soshiki/syoubouhonbu/soumu/aedmap/3069.html' },
+            { prefecture: '宮崎県', city: '宮崎県全域', name: '宮崎県ＡＥＤマップ', url: 'http://www.skmc.jp/anime/aedmap/aedmap_top.html' },
+            { prefecture: '鹿児島県', city: '鹿児島市', name: 'かごしまiマップ', url: 'https://www2.wagmap.jp/kagoshima/Agreement' },
+            { prefecture: '鹿児島県', city: '指宿市', name: '指宿南九州ＡＥＤマップ', url: 'https://www.google.com/maps/d/viewer?mid=1U6tQxXfG6eCLuYZzdsNFZENBrfROHyVP' },
+            { prefecture: '沖縄県', city: 'うるま市', name: 'うるま消防の地図', url: 'https://www.google.com/maps/d/viewer?mid=1TDTEb8qLejKU5hwIyv7Kf6eQSjg' },
+            { prefecture: '沖縄県', city: '石垣市', name: '石垣島AED設置場所', url: 'https://www.google.com/maps/d/viewer?mid=1jn18oVkTnmxu6xKQtAtrddo9tzpsAhzN' },
+        ];
+
+        let searchTerm = '';
+        let selectedPrefecture = '';
+
+        // 都道府県コード順の配列を定義
+        const prefectureOrder = [
+            '北海道', '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県',
+            '茨城県', '栃木県', '群馬県', '埼玉県', '千葉県', '東京都', '神奈川県',
+            '新潟県', '富山県', '石川県', '福井県', '山梨県', '長野県', '岐阜県',
+            '静岡県', '愛知県', '三重県', '滋賀県', '京都府', '大阪府', '兵庫県',
+            '奈良県', '和歌山県', '鳥取県', '島根県', '岡山県', '広島県', '山口県',
+            '徳島県', '香川県', '愛媛県', '高知県', '福岡県', '佐賀県', '長崎県',
+            '熊本県', '大分県', '宮崎県', '鹿児島県', '沖縄県'
+        ];
+
+        function render() {
+            // ユニークな都道府県名を取得し、prefectureOrderの順番でソート
+            const uniquePrefectures = [...new Set(aedMaps.map(m => m.prefecture))];
+            const prefectures = uniquePrefectures.sort((a, b) => {
+                return prefectureOrder.indexOf(a) - prefectureOrder.indexOf(b);
+            });
+            
+            const filteredMaps = aedMaps.filter(map => {
+                const matchesPrefecture = !selectedPrefecture || map.prefecture === selectedPrefecture;
+                const matchesSearch = !searchTerm ||
+                    map.city.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    map.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    map.prefecture.toLowerCase().includes(searchTerm.toLowerCase());
+                return matchesPrefecture && matchesSearch;
+            });
+
+            document.getElementById('root').innerHTML = `
+                <div class="min-h-screen bg-gradient-to-br from-red-50 to-pink-50 p-4">
+                    <div class="max-w-6xl mx-auto">
+                        <div class="bg-white rounded-2xl shadow-xl p-6 mb-6">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="bg-red-500 p-3 rounded-full">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                                        <circle cx="12" cy="10" r="3"></circle>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h1 class="text-3xl font-bold text-gray-800">AEDマップ検索</h1>
+                                    <p class="text-gray-600">全国のAED設置マップを簡単検索</p>
+                                </div>
+                            </div>
+
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div class="relative">
+                                    <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="11" cy="11" r="8"></circle>
+                                        <path d="m21 21-4.35-4.35"></path>
+                                    </svg>
+                                    <input
+                                        type="text"
+                                        id="searchInput"
+                                        placeholder="市区町村名やマップ名で検索..."
+                                        value="${searchTerm}"
+                                        class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent outline-none"
+                                    />
+                                </div>
+
+                                <select
+                                    id="prefectureSelect"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent outline-none bg-white"
+                                >
+                                    <option value="">すべての都道府県</option>
+                                    ${prefectures.map(pref => `<option value="${pref}" ${selectedPrefecture === pref ? 'selected' : ''}>${pref}</option>`).join('')}
+                                </select>
+                            </div>
+
+                            <div class="mt-4 flex items-center justify-between">
+                                <p class="text-sm text-gray-600">
+                                    ${filteredMaps.length}件のAEDマップが見つかりました
+                                </p>
+                                ${(searchTerm || selectedPrefecture) ? `
+                                    <button
+                                        id="clearBtn"
+                                        class="text-sm text-red-500 hover:text-red-700 font-medium"
+                                    >
+                                        クリア
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        ${filteredMaps.length > 0 ? `
+                            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                ${filteredMaps.map(map => `
+                                    <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition-shadow p-5 border border-gray-100">
+                                        <div class="flex items-start justify-between mb-3">
+                                            <div class="flex-1">
+                                                <span class="inline-block bg-red-100 text-red-700 text-xs font-semibold px-3 py-1 rounded-full mb-2">
+                                                    ${map.prefecture}
+                                                </span>
+                                                <h3 class="font-bold text-gray-800 text-lg mb-1">${map.city}</h3>
+                                                <p class="text-sm text-gray-600">${map.name}</p>
+                                            </div>
+                                        </div>
+
+                                        <a
+                                            href="${map.url}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="mt-4 w-full bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors"
+                                        >
+                                            マップを開く
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                                <polyline points="15 3 21 3 21 9"></polyline>
+                                                <line x1="10" y1="14" x2="21" y2="3"></line>
+                                            </svg>
+                                        </a>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : `
+                            <div class="bg-white rounded-xl shadow-md p-12 text-center">
+                                <svg class="mx-auto text-gray-300 mb-4" xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
+                                <h3 class="text-xl font-bold text-gray-700 mb-2">該当するAEDマップが見つかりませんでした</h3>
+                                <p class="text-gray-500">別の検索条件でお試しください</p>
+                            </div>
+                        `}
+
+                        <div class="mt-8 bg-blue-50 border border-blue-200 rounded-xl p-6">
+                            <h2 class="font-bold text-lg text-blue-900 mb-3">全国共通のAEDマップもご利用いただけます</h2>
+                            <div class="space-y-2">
+                                <a href="https://www.qqzaidanmap.jp/" target="_blank" rel="noopener noreferrer" class="block text-blue-600 hover:text-blue-800 hover:underline">
+                                    • 日本救急医療財団AEDマップ
+                                </a>
+                                <a href="https://aedm.jp/" target="_blank" rel="noopener noreferrer" class="block text-blue-600 hover:text-blue-800 hover:underline">
+                                    • 日本全国AEDマップ
+                                </a>
+                                <a href="https://aed-navi.jp/" target="_blank" rel="noopener noreferrer" class="block text-blue-600 hover:text-blue-800 hover:underline">
+                                    • AED N@VI
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // イベントリスナーを再設定
+            const searchInput = document.getElementById('searchInput');
+            const prefectureSelect = document.getElementById('prefectureSelect');
+            const clearBtn = document.getElementById('clearBtn');
+
+            if (searchInput) {
+                // 修正: 'input'イベントを'change'イベントに変更
+                searchInput.addEventListener('change', (e) => {
+                    searchTerm = e.target.value;
+                    render();
+                });
+            }
+
+            if (prefectureSelect) {
+                prefectureSelect.addEventListener('change', (e) => {
+                    selectedPrefecture = e.target.value;
+                    render();
+                });
+            }
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => {
+                    searchTerm = '';
+                    selectedPrefecture = '';
+                    render();
+                });
+            }
+        }
+
+        // 初期レンダリング
+        render();
+    </script>
+</body>
+</html>
